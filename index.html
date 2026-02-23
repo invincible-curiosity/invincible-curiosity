@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词填空练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        
+        .question p {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .question input {
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-bottom: 2px solid #ddd;
+            border-radius: 0;
+            font-size: 16px;
+            width: 200px;
+            margin-right: 10px;
+            background-color: transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .question input:focus {
+            outline: none;
+            border-bottom-color: #3498db;
+            box-shadow: none;
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        /* 全屏模式样式 */
+        :fullscreen {
+            background-color: #fff;
+        }
+        
+        #questions-container:fullscreen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            padding: 50px;
+            background-color: #f8f9fa;
+        }
+        
+        #questions-container:fullscreen .question {
+            width: 90%;
+            max-width: 1200px;
+            padding: 60px;
+            border-radius: 0;
+            box-shadow: none;
+            background-color: transparent;
+        }
+        
+        #questions-container:fullscreen .question p {
+            font-size: 42px;
+            line-height: 1.5;
+            margin-bottom: 40px;
+            color: #2c3e50;
+        }
+        
+        #questions-container:fullscreen .question input {
+            font-size: 36px;
+            padding: 20px 25px;
+            width: 500px;
+            border: 1px solid transparent;
+            border-bottom: 3px solid rgba(221, 221, 221, 0.5);
+            border-radius: 0;
+            background-color: transparent;
+            transition: all 0.3s ease;
+        }
+        
+        #questions-container:fullscreen .question input:focus {
+            border-bottom-color: #3498db;
+            box-shadow: none;
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        #questions-container:fullscreen .question button {
+            font-size: 24px;
+            padding: 10px 15px;
+        }
+        
+        /* 兼容不同浏览器的全屏样式 */
+        :-webkit-full-screen {
+            background-color: #fff;
+        }
+        
+        #questions-container:-webkit-full-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            padding: 50px;
+            background-color: #f8f9fa;
+        }
+        
+        :-ms-fullscreen {
+            background-color: #fff;
+        }
+        
+        #questions-container:-ms-fullscreen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            padding: 50px;
+            background-color: #f8f9fa;
+        }
+        
+        /* 暗夜模式样式 */
+        body.dark-mode {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .container {
+            background-color: #1e1e1e;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+        
+        body.dark-mode h1 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .question {
+            background-color: #252525;
+            border-color: #333;
+        }
+        
+        body.dark-mode .question p {
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .question input {
+            background-color: transparent;
+            border-bottom-color: #444;
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .question input:focus {
+            border-bottom-color: #4a90e2;
+            background-color: rgba(74, 144, 226, 0.1);
+        }
+        
+        body.dark-mode .navigation {
+            background-color: #252525;
+        }
+        
+        body.dark-mode #question-info {
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .nav-buttons button {
+            background-color: #333;
+            color: #e0e0e0;
+            border-color: #444;
+        }
+        
+        body.dark-mode .nav-buttons button:hover:not(:disabled) {
+            background-color: #444;
+        }
+        
+        body.dark-mode .nav-buttons button:disabled {
+            background-color: #252525;
+            color: #666;
+        }
+        
+        body.dark-mode .answer-grid-container {
+            background-color: #252525;
+        }
+        
+        body.dark-mode .answer-item {
+            border-color: #444;
+        }
+        
+        body.dark-mode .answer-item.correct {
+            background-color: #1e3a2a;
+            color: #66bb6a;
+        }
+        
+        body.dark-mode .answer-item.incorrect {
+            background-color: #3a1e1e;
+            color: #ef5350;
+        }
+        
+        body.dark-mode .answer-item.has-answer {
+            background-color: #3a341e;
+            color: #ffca28;
+        }
+        
+        body.dark-mode .answer-item.no-answer {
+            background-color: #252525;
+            color: #999;
+        }
+        
+        body.dark-mode .answer-item.current {
+            background-color: #1e2a3a;
+            color: #64b5f6;
+            border-color: #64b5f6;
+        }
+        
+        body.dark-mode .answer-detail {
+            background-color: #252525;
+            border-color: #333;
+        }
+        
+        body.dark-mode .answer-detail h3 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .detail-content {
+            background-color: #1e1e1e;
+            border-color: #333;
+        }
+        
+        body.dark-mode .result {
+            background-color: #252525;
+        }
+        
+        body.dark-mode .result h2 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .error-item {
+            background-color: #252525;
+            border-color: #333;
+        }
+        
+        body.dark-mode .menu-content {
+            background-color: #252525;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.5);
+        }
+        
+        body.dark-mode .menu-content button {
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .menu-content button:hover {
+            background-color: #333;
+        }
+        
+        body.dark-mode #shortcuts-btn {
+            background-color: #444;
+            color: white;
+            border-color: #555;
+        }
+        
+        body.dark-mode #shortcuts-btn:hover {
+            background-color: #555;
+            border-color: #666;
+            color: white;
+        }
+        
+        /* 暗夜模式下的全屏样式 */
+        body.dark-mode #questions-container:fullscreen {
+            background-color: #121212;
+        }
+        
+        body.dark-mode #questions-container:fullscreen .question {
+            background-color: transparent;
+        }
+        
+        body.dark-mode #questions-container:fullscreen .question p {
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode #questions-container:fullscreen .question input {
+            border-bottom-color: rgba(221, 221, 221, 0.3);
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode #questions-container:fullscreen .question input:focus {
+            border-bottom-color: #4a90e2;
+            background-color: rgba(74, 144, 226, 0.1);
+        }
+        
+        /* 暗夜模式下的快捷键说明弹窗 */
+        body.dark-mode .shortcuts-modal {
+            background-color: rgba(0,0,0,0.8);
+        }
+        
+        body.dark-mode .shortcuts-content {
+            background-color: #252525;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+        
+        body.dark-mode .shortcuts-content h2 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .shortcuts-content li {
+            background-color: #1e1e1e;
+        }
+        
+        body.dark-mode .shortcuts-content button {
+            background-color: #333;
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .shortcuts-content button:hover {
+            background-color: #444;
+        }
+        
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        
+        #question-info {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .nav-buttons button {
+            padding: 8px 16px;
+            margin: 0 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .nav-buttons button:hover:not(:disabled) {
+            background-color: #f0f0f0;
+        }
+        
+        .nav-buttons button:disabled {
+            background-color: #f9f9f9;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .answer-grid-container {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .answer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .answer-item {
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 14px;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .answer-item:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .answer-item.correct {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .answer-item.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .answer-item.has-answer {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .answer-item.no-answer {
+            background-color: #ffffff;
+            color: #6c757d;
+            border: 1px solid #ddd;
+        }
+        
+        .answer-item.current {
+            background-color: #cce7ff;
+            color: #004085;
+            border: 2px solid #004085;
+        }
+        
+        .answer-detail {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .answer-detail h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .detail-content {
+            padding: 10px;
+            background-color: #fff;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        
+        .detail-content p {
+            margin-bottom: 8px;
+        }
+        
+        .answer-tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .answer-tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .answer-tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .menu-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+        
+        .menu {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .menu-btn {
+            padding: 8px 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .menu-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .menu-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .menu-content button {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            text-align: left;
+            border: none;
+            background: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .menu-content button:hover {
+            background-color: #f1f1f1;
+        }
+        
+        .menu-content.show {
+            display: block;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        
+        .result h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .correct {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .incorrect {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .error-list {
+            margin-top: 20px;
+        }
+        
+        .error-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        
+        .error-item .correct-answer {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .question input {
+                width: 150px;
+            }
+        }
+        
+        /* 手机端全屏样式 */
+        @media (max-width: 768px) {
+            #questions-container:fullscreen {
+                padding: 30px 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+            }
+            
+            #questions-container:fullscreen .question {
+                width: 95%;
+                max-width: 100%;
+                padding: 30px 20px;
+                margin-top: 50px;
+                margin-bottom: 50px;
+            }
+            
+            #questions-container:fullscreen .question p {
+                font-size: 24px;
+                line-height: 1.5;
+                margin-bottom: 20px;
+            }
+            
+            #questions-container:fullscreen .question input {
+                font-size: 20px;
+                padding: 15px 20px;
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            /* 暗夜模式下的手机端全屏样式 */
+            body.dark-mode #questions-container:fullscreen {
+                padding: 30px 20px;
+            }
+            
+            body.dark-mode #questions-container:fullscreen .question {
+                width: 95%;
+                max-width: 100%;
+                padding: 30px 20px;
+            }
+            
+            body.dark-mode #questions-container:fullscreen .question p {
+                font-size: 24px;
+            }
+            
+            body.dark-mode #questions-container:fullscreen .question input {
+                font-size: 20px;
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="menu-container">
+            <div class="menu">
+                <button class="menu-btn" onclick="toggleMenu()">☰ 菜单</button>
+                <div class="menu-content" id="menu-content">
+                    <button onclick="switchLesson('lesson1')">Unit1 Lesson1</button>
+                    <button onclick="switchLesson('lesson2')">Unit1 Lesson2</button>
+                </div>
+            </div>
+        </div>
+        
+        <h1>Unit1 Lesson1 单词填空练习</h1>
+        
+        <div class="navigation">
+            <p id="question-info">第 <span id="current-question">1</span> 题，共 <span id="total-questions">75</span> 题</p>
+            <div class="nav-buttons">
+                <button id="shuffle-btn" onclick="shuffleQuestions()" title="乱序">↭</button>
+                <button id="skip-mode-btn" onclick="toggleSkipMode()" title="跳答模式">➳</button>
+                <button id="hint-btn" onclick="showHint()" title="提示首字母">☆</button>
+                <button id="dark-mode-btn" onclick="toggleDarkMode()" title="暗夜模式">◗</button>
+                <button id="prev-btn" onclick="prevQuestion()" disabled title="上一题">←</button>
+                <button id="next-btn" onclick="nextQuestion()" title="下一题">→</button>
+            </div>
+        </div>
+        
+        <div id="questions-container">
+            <!-- 题目将通过JavaScript动态生成 -->
+        </div>
+        
+        <h3>题目导航</h3>
+        <div class="answer-grid-container">
+            <div class="answer-grid" id="answer-grid">
+                <!-- 题号将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <div class="answer-detail" id="answer-detail" style="display: none;">
+            <h3>答案解析</h3>
+            <div class="detail-content" id="detail-content">
+                <!-- 答案解析将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <button class="submit-btn" id="submit-btn" onclick="checkAnswers()" style="display: none;">提交答案</button>
+        
+        <button id="shortcuts-btn" onclick="showShortcuts()" title="快捷键说明" style="position: fixed; bottom: 20px; right: 20px; padding: 12px 15px; background-color: #666; color: white; border: none; border-radius: 50%; cursor: pointer; font-size: 18px; z-index: 1000; transition: all 0.3s ease;">?</button>
+        
+        <button id="back-to-top" onclick="backToTop()" style="display: none; position: fixed; bottom: 30px; right: 30px; padding: 10px 15px; background-color: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; z-index: 1000;">回到顶部</button>
+        
+        <div class="result" id="result" style="display: none;">
+            <h2>练习结果</h2>
+            <p id="score"></p>
+            
+            <div class="error-list" id="error-list"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 题库数据
+        const lesson1Questions = [
+            { id: 1, text: "She decided to ______ (v. 扮演；行动) in the school play.", answer: "act" },
+            { id: 2, text: "We must take ______ (n. 行动；动作) to protect the environment.", answer: "action" },
+            { id: 3, text: "He is an ______ (adj. 积极的；活跃的) member of the sports club.", answer: "active" },
+            { id: 4, text: "Outdoor ______ (n. 活动) are good for our health.", answer: "activities" },
+            { id: 5, text: "He wants to be a famous ______ (n. 男演员) in the future.", answer: "actor" },
+            { id: 6, text: "She is a talented ______ (n. 女演员) who has won many awards.", answer: "actress" },
+            { id: 7, text: "The ______ (adj. 实际的；真实的) cost of the project is higher than we thought.", answer: "actual" },
+            { id: 8, text: "I ______ (adv. 实际上；事实上) don't agree with your opinion.", answer: "actually" },
+            { id: 9, text: "We can have a ______ (adj. 虚拟的；实质上的) tour of the museum online.", answer: "virtual" },
+            { id: 10, text: "How did you ______ (v. 反应；作出回应) when you heard the news?", answer: "react" },
+            { id: 11, text: "Her ______ (n. 反应；回应) to the bad news was very calm.", answer: "reaction" },
+            { id: 12, text: "Can you give me the ______ (adj. 精确的；准确的) time of the meeting?", answer: "exact" },
+            { id: 13, text: "I know ______ (adv. 精确地；恰好) what you mean.", answer: "exactly" },
+            { id: 14, text: "I'm ______ (adj. 确定的；肯定的) that he will come to the party.", answer: "certain" },
+            { id: 15, text: "You can ______ (adv. 当然；无疑) trust me with this secret.", answer: "certainly" },
+            { id: 16, text: "Please ______ (v. 添加；增加) some sugar to the coffee.", answer: "add" },
+            { id: 17, text: "In ______ (n. 增加；添加), we need to prepare some drinks.", answer: "addition" },
+            { id: 18, text: "All men are born ______ (adj. 平等的；相等的).", answer: "equal" },
+            { id: 19, text: "We should fight for gender ______ (n. 平等；均等).", answer: "equality" },
+            { id: 20, text: "We need to provide ______ (adj. 足够的；适当的) food and water for the refugees.", answer: "adequate" },
+            { id: 21, text: "I really ______ (v. 钦佩；赞赏) her courage and determination.", answer: "admire" },
+            { id: 22, text: "She ______ (v. 爱慕；非常喜欢) her little sister very much.", answer: "adores" },
+            { id: 23, text: "The baby is so ______ (adj. 可爱的；讨人喜欢的) that everyone wants to hug him.", answer: "adorable" },
+            { id: 24, text: "The company will ______ (v. 发布；释放) a new product next month.", answer: "release" },
+            { id: 25, text: "He plans to ______ (v. 出版；发表) his first novel next year.", answer: "publish" },
+            { id: 26, text: "The teacher will ______ (v. 惩罚；处罚) the students who break the rules.", answer: "punish" },
+            { id: 27, text: "We need to ______ (v. 推进；提前) our technology to compete with others.", answer: "advance" },
+            { id: 28, text: "Living in the city has many ______ (n. 优势；有利条件).", answer: "advantages" },
+            { id: 29, text: "The main ______ (n. 缺点；不利条件) of this job is the low salary.", answer: "disadvantage" },
+            { id: 30, text: "He loves to go on ______ (n. 冒险；奇遇) in the mountains.", answer: "adventures" },
+            { id: 31, text: "They decided to ______ (v. 冒险；敢于) into the unknown forest.", answer: "venture" },
+            { id: 32, text: "The company will ______ (v. 做广告；宣传) its new product on TV.", answer: "advertise" },
+            { id: 33, text: "I saw an ______ (n. 广告；宣传) for a job in the newspaper.", answer: "advertisement" },
+            { id: 34, text: "Can you give me some ______ (n. 建议；忠告) on how to learn English well?", answer: "advice" },
+            { id: 35, text: "I ______ (v. 建议；劝告) you to take a break and relax.", answer: "advise" },
+            { id: 36, text: "He was caught ______ (v. 间谍活动；暗中监视) on the enemy's base.", answer: "spying" },
+            { id: 37, text: "We should consider every ______ (n. 方面；层面) of the problem.", answer: "aspect" },
+            { id: 38, text: "The top began to ______ (v. 旋转；纺纱) faster and faster.", answer: "spin" },
+            { id: 39, text: "We should ______ (v. 尊重；尊敬) our teachers and parents.", answer: "respect" },
+            { id: 40, text: "They went to their ______ (adj. 各自的；分别的) rooms after the meeting.", answer: "respective" },
+            { id: 41, text: "The ______ (n. 前景；前途) of this industry is very promising.", answer: "prospect" },
+            { id: 42, text: "We wish you peace and ______ (n. 繁荣；成功) in the new year.", answer: "prosperity" },
+            { id: 43, text: "The manager will ______ (v. 检查；视察) the factory tomorrow.", answer: "inspect" },
+            { id: 44, text: "The ______ (n. 检查；视察) of the building took two hours.", answer: "inspection" },
+            { id: 45, text: "Please ______ (v. 检查；核对) your answers before handing in the paper.", answer: "check" },
+            { id: 46, text: "I ______ (v. 期待；预料) to hear from you soon.", answer: "expect" },
+            { id: 47, text: "Her ______ (n. 期待；预期) of success made her work hard.", answer: "expectation" },
+            { id: 48, text: "The ______ (n. 观众；旁观者) cheered for the players.", answer: "spectator" },
+            { id: 49, text: "The ______ (n. 观众；听众) enjoyed the concert very much.", answer: "audience" },
+            { id: 50, text: "We can only ______ (v. 推测；猜测) about the cause of the accident.", answer: "speculate" },
+            { id: 51, text: "The fireworks show was absolutely ______ (adj. 壮观的；精彩的).", answer: "spectacular" },
+            { id: 52, text: "The police ______ (v. 怀疑；猜想) him of stealing the money.", answer: "suspect" },
+            { id: 53, text: "His story sounds ______ (adj. 可疑的；怀疑的).", answer: "suspicious" },
+            { id: 54, text: "I ______ (v. 怀疑；不信) that he will keep his promise.", answer: "doubt" },
+            { id: 55, text: "She is ______ (adj. 怀疑的；多疑的) of strangers.", answer: "sceptical" },
+            { id: 56, text: "The writer gave a ______ (adj. 生动的；逼真的) description of the scene.", answer: "vivid" },
+            { id: 57, text: "The rain helped to ______ (v. 使复苏；使复活) the dry plants.", answer: "revive" },
+            { id: 58, text: "It was a miracle that he managed to ______ (v. 幸存；活下来) the earthquake.", answer: "survive" },
+            { id: 59, text: "His ______ (n. 幸存；残存) was a great relief to his family.", answer: "survival" },
+            { id: 60, text: "The diver came up to the ______ (n. 表面；水面) for air.", answer: "surface" },
+            { id: 61, text: "I like to ______ (v. 冲浪；在浪中运动) in the sea in summer.", answer: "surf" },
+            { id: 62, text: "The fish is still ______ (adj. 活着的；有生气的).", answer: "alive" },
+            { id: 63, text: "We ______ (v. 居住；生活) in a small town near the sea.", answer: "live" },
+            { id: 64, text: "The children are ______ (adj. 活泼的；生动的) and lovely.", answer: "lively" },
+            { id: 65, text: "The ______ (adj. 活着的；现存的) dinosaurs are only in museums.", answer: "living" },
+            { id: 66, text: "He is a man with an ______ (adj. 邪恶的；有害的) heart.", answer: "evil" },
+            { id: 67, text: "Please read the text ______ (adv. 大声地；出声地).", answer: "aloud" },
+            { id: 68, text: "The ______ (n. 扬声器；喇叭) is too loud, please turn it down.", answer: "loudspeaker" },
+            { id: 69, text: "Please ______ (v. 擦；抹) the table with a cloth.", answer: "wipe" },
+            { id: 70, text: "She will ______ (v. 扫；打扫) the floor after dinner.", answer: "sweep" },
+            { id: 71, text: "The little girl began to ______ (v. 哭泣；流泪) when she lost her toy.", answer: "weep" },
+            { id: 72, text: "We need to ______ (v. 除草；铲除) the garden this weekend.", answer: "weed" },
+            { id: 73, text: "There is a small ______ (n. 灌木；矮树丛) behind the house.", answer: "bush" },
+            { id: 74, text: "Please ______ (v. 刷；擦) your teeth before going to bed.", answer: "brush" },
+            { id: 75, text: "They got lost in the dense ______ (n. 丛林；密林).", answer: "jungle" }
+        ];
+        
+        // Unit1 Lesson2 题库数据
+        const lesson2Questions = [
+            { id: 1, text: "The river began to ______ (v. 膨胀；肿胀) after the heavy rain.", answer: "swell" },
+            { id: 2, text: "I ______ (v. 发誓；宣誓) that I will tell the truth.", answer: "swear" },
+            { id: 3, text: "The fire ______ (v. 传播；扩散) quickly through the forest.", answer: "spread" },
+            { id: 4, text: "The disease has become ______ (adj. 广泛的；普遍的) in the region.", answer: "widespread" },
+            { id: 5, text: "She ______ (v. 伸展；延伸) her arms to reach the book.", answer: "stretch" },
+            { id: 6, text: "The loud noise ______ (v. 惊吓；使害怕) the little child.", answer: "scare" },
+            { id: 7, text: "He ______ (v. 喷洒；喷射) water on the flowers.", answer: "spray" },
+            { id: 8, text: "She ______ (v. 祈祷；祈求) for her son's safety every night.", answer: "pray" },
+            { id: 9, text: "The lion chased its ______ (n. 猎物；捕食对象) into the woods.", answer: "prey" },
+            { id: 10, text: "The children ______ (v. 摇摆；摆动) on the playground.", answer: "swing" },
+            { id: 11, text: "The bird spread its ______ (n. 翅膀；翼) and flew away.", answer: "wing" },
+            { id: 12, text: "The dog ______ (v. 摇摆；摇动) its tail when it saw its owner.", answer: "wag" },
+            { id: 13, text: "Please ______ (v. 转换；切换) the TV channel to the news.", answer: "switch" },
+            { id: 14, text: "He ______ (v. 插入；塞住) the plug into the socket.", answer: "plug" },
+            { id: 15, text: "They decided to ______ (v. 交换；替换) their seats.", answer: "swap" },
+            { id: 16, text: "We can ______ (v. 交换；交流) ideas with each other.", answer: "exchange" },
+            { id: 17, text: "The weather will ______ (v. 改变；变化) tomorrow.", answer: "change" },
+            { id: 18, text: "The dove is a ______ (n. 象征；符号) of peace.", answer: "symbol" },
+            { id: 19, text: "He is a fan of classical ______ (n. 交响乐；交响曲).", answer: "symphony" },
+            { id: 20, text: "Fever is a common ______ (n. 症状；征兆) of the flu.", answer: "symptom" },
+            { id: 21, text: "She felt great ______ (n. 同情；怜悯) for the homeless people.", answer: "sympathy" },
+            { id: 22, text: "The king showed ______ (n. 仁慈；宽恕) to the prisoners.", answer: "mercy" },
+            { id: 23, text: "They had to ______ (v. 放弃；抛弃) their plan due to bad weather.", answer: "abandon" },
+            { id: 24, text: "The government plans to ______ (v. 废除；取消) the old law.", answer: "abolish" },
+            { id: 25, text: "She decided to have an ______ (n. 流产；堕胎) for medical reasons.", answer: "abortion" },
+            { id: 26, text: "Drug ______ (n. 滥用；虐待) is a serious social problem.", answer: "abuse" },
+            { id: 27, text: "His behavior is ______ (adj. 反常的；异常的) today.", answer: "abnormal" },
+            { id: 28, text: "Everything is back to ______ (adj. 正常的；正规的) now.", answer: "normal" },
+            { id: 29, text: "We need to set a high ______ (n. 标准；水准) for our work.", answer: "standard" },
+            { id: 30, text: "She likes the modern ______ (n. 风格；样式) of clothing.", answer: "style" },
+            { id: 31, text: "What ______ (n. 类型；种类) of music do you like?", answer: "type" },
+            { id: 32, text: "It is ______ (adj. 典型的；有代表性的) of him to be late.", answer: "typical" },
+            { id: 33, text: "He was ______ (adj. 缺席的；不在的) from school yesterday.", answer: "absent" },
+            { id: 34, text: "His ______ (n. 缺席；不在) made the meeting difficult.", answer: "absence" },
+            { id: 35, text: "She will ______ (v. 呈现；赠送) a report at the meeting.", answer: "present" },
+            { id: 36, text: "The ______ (n. 展示；陈述) was very impressive.", answer: "presentation" },
+            { id: 37, text: "The stars ______ (v. 代表；象征) hope in the dark night.", answer: "represent" },
+            { id: 38, text: "He is a ______ (n. 代表；代理人) of the company.", answer: "representative" },
+            { id: 39, text: "She spoke on ______ (n. 代表；利益) of the whole class.", answer: "behalf" },
+            { id: 40, text: "Children should ______ (v. 表现；举止) well in public.", answer: "behave" },
+            { id: 41, text: "She received a valuable ______ (n. 礼物；天赋) on her birthday.", answer: "gift" },
+            { id: 42, text: "He is a ______ (adj. 有天赋的；天才的) musician.", answer: "gifted" },
+            { id: 43, text: "Please put the letter in the ______ (n. 信封；包裹).", answer: "envelope" },
+            { id: 44, text: "I am ______ (adj. 能够的；有能力的) to finish the work on time.", answer: "able" },
+            { id: 45, text: "The accident ______ (v. 使丧失能力；使残疾) him for life.", answer: "disable" },
+            { id: 46, text: "She has a ______ (n. 残疾；无能) that makes walking difficult.", answer: "disability" },
+            { id: 47, text: "We should help the ______ (adj. 残疾的；有缺陷的) people.", answer: "disabled" },
+            { id: 48, text: "She has the ______ (n. 能力；才能) to speak three languages.", answer: "ability" },
+            { id: 49, text: "He is ______ (adj. 有能力的；能胜任的) of solving the problem.", answer: "capable" },
+            { id: 50, text: "The hall has a seating ______ (n. 容量；能力) of 500 people.", answer: "capacity" },
+            { id: 51, text: "The police managed to ______ (v. 捕获；占领) the thief.", answer: "capture" },
+            { id: 52, text: "The prisoner tried to ______ (v. 逃跑；逃避) from the jail.", answer: "escape" },
+            { id: 53, text: "Beijing is the ______ (n. 首都；资本) of China.", answer: "capital" },
+            { id: 54, text: "The photo has a funny ______ (n. 标题；说明文字).", answer: "caption" },
+            { id: 55, text: "He is the ______ (n. 队长；船长) of the football team.", answer: "captain" },
+            { id: 56, text: "There is a coffee ______ (n. 污渍；污点) on his shirt.", answer: "stain" },
+            { id: 57, text: "She finally ______ (v. 获得；得到) her doctor's degree.", answer: "obtain" },
+            { id: 58, text: "He worked hard to ______ (v. 获得；达到) his goals.", answer: "attain" },
+            { id: 59, text: "The company needs to ______ (v. 维持；支撑) its growth.", answer: "sustain" },
+            { id: 60, text: "We should focus on environmental ______ (n. 可持续性).", answer: "sustainability" },
+            { id: 61, text: "The box ______ (v. 包含；容纳) many old photos.", answer: "contain" },
+            { id: 62, text: "It's important to ______ (v. 维持；保持) good health.", answer: "maintain" },
+            { id: 63, text: "He needs to ______ (v. 修理；固定) the broken chair.", answer: "fix" },
+            { id: 64, text: "The old man ______ (v. 保持；仍然是) healthy at 80.", answer: "remain" },
+            { id: 65, text: "The ______ (adj. 主要的；最重要的) reason is his laziness.", answer: "main" },
+            { id: 66, text: "The ______ (n. 男性；雄性) lion is the king of the forest.", answer: "male" },
+            { id: 67, text: "The ______ (n. 女性；雌性) bird is smaller than the male.", answer: "female" },
+            { id: 68, text: "That ______ (n. 家伙；男人) is very friendly.", answer: "guy" },
+            { id: 69, text: "My ______ (n. 同伴；同事) and I work together.", answer: "fellow" },
+            { id: 70, text: "Please ______ (v. 跟随；跟着) me, I'll show you the way.", answer: "follow" }
+        ];
+        
+        // 当前题目索引
+        let currentIndex = 0;
+        // 当前题库
+        let currentQuestions = lesson1Questions;
+        // 跳答模式状态
+        let skipMode = false;
+        
+        // 初始化
+        function init() {
+            generateQuestions();
+            generateNavigationGrid();
+        }
+        
+        // 乱序题目
+        function shuffleQuestions() {
+            // 保存当前答案
+            saveCurrentAnswer();
+            
+            // Fisher-Yates 洗牌算法
+            for (let i = currentQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+            }
+            
+            // 重置当前索引
+            currentIndex = 0;
+            
+            // 重新生成题目和导航网格
+            generateQuestions();
+            generateNavigationGrid();
+        }
+        
+        // 切换题组
+        function switchLesson(lesson) {
+            // 保存当前答案
+            saveCurrentAnswer();
+            
+            // 切换题库
+            if (lesson === 'lesson1') {
+                currentQuestions = lesson1Questions;
+                document.querySelector('h1').textContent = 'Unit1 Lesson1 单词填空练习';
+            } else if (lesson === 'lesson2') {
+                currentQuestions = lesson2Questions;
+                document.querySelector('h1').textContent = 'Unit1 Lesson2 单词填空练习';
+            }
+            
+            // 重置当前索引
+            currentIndex = 0;
+            
+            // 隐藏答案解析框和结果
+            document.getElementById('answer-detail').style.display = 'none';
+            document.getElementById('result').style.display = 'none';
+            
+            // 显示答题框和导航
+            document.getElementById('questions-container').style.display = 'block';
+            document.querySelector('.navigation').style.display = 'block';
+            
+            // 重新生成题目和导航网格
+            generateQuestions();
+            generateNavigationGrid();
+            
+            // 隐藏菜单
+            document.getElementById('menu-content').classList.remove('show');
+        }
+        
+        // 切换跳答模式
+        function toggleSkipMode() {
+            skipMode = !skipMode;
+            const skipModeBtn = document.getElementById('skip-mode-btn');
+            skipModeBtn.textContent = skipMode ? '➶' : '➳';
+            skipModeBtn.style.backgroundColor = skipMode ? '#e74c3c' : '';
+            skipModeBtn.style.color = skipMode ? 'white' : '';
+        }
+        
+        // 检测是否有未完成的工作
+        function hasUnfinishedWork() {
+            // 检查是否在查看答案的页面
+            const resultElement = document.getElementById('result');
+            const isResultVisible = resultElement.style.display !== 'none';
+            
+            if (isResultVisible) {
+                // 在查看答案的页面时应当阻拦
+                return true;
+            }
+            
+            // 检查是否有题目已答但未完成所有题目
+            const hasAnswered = currentQuestions.some(question => question.userAnswer && question.userAnswer.trim() !== '');
+            const hasUnanswered = currentQuestions.some(question => !question.userAnswer || question.userAnswer.trim() === '');
+            return hasAnswered && hasUnanswered;
+        }
+        
+        // 切换菜单显示/隐藏
+        function toggleMenu() {
+            if (hasUnfinishedWork()) {
+                if (!confirm('还有未完成的工作，此操作将丢失进度')) {
+                    return;
+                }
+            }
+            const menuContent = document.getElementById('menu-content');
+            menuContent.classList.toggle('show');
+        }
+        
+        // 点击页面其他地方关闭菜单
+        window.addEventListener('click', function(event) {
+            const menu = document.querySelector('.menu');
+            const menuContent = document.getElementById('menu-content');
+            const menuBtn = document.querySelector('.menu-btn');
+            
+            if (!menu.contains(event.target) && !menuBtn.contains(event.target)) {
+                menuContent.classList.remove('show');
+            }
+        });
+        
+        // 页面刷新或关闭时提示
+        window.addEventListener('beforeunload', function(e) {
+            if (hasUnfinishedWork()) {
+                // 取消默认行为
+                e.preventDefault();
+                // Chrome需要设置returnValue
+                e.returnValue = '还有未完成的工作，此操作将丢失进度';
+                return '还有未完成的工作，此操作将丢失进度';
+            }
+        });
+        
+        // 显示首字母提示
+        function showHint() {
+            const currentQuestion = currentQuestions[currentIndex];
+            const firstLetter = currentQuestion.answer.charAt(0);
+            const input = document.getElementById(`answer-${currentQuestion.id}`);
+            input.value = firstLetter;
+        }
+        
+        // 答题框位置状态：0-正中，1-置顶，2-置底
+        let inputPosition = 0;
+        // 边学边记模式状态
+        let studyMode = false;
+        // 视频链接
+        let videoUrl = '';
+        // 网址输入框元素
+        let urlInputElement = null;
+        
+        // 键盘事件监听
+        document.addEventListener('keydown', function(e) {
+            // 获取当前输入框
+            const currentQuestion = currentQuestions[currentIndex];
+            const input = document.getElementById(`answer-${currentQuestion.id}`);
+            const isInputFocused = document.activeElement === input;
+            const inputValue = input.value.trim();
+            
+            // 处理网址输入框的Enter键
+            if (urlInputElement && document.activeElement === urlInputElement) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const url = urlInputElement.value.trim();
+                    if (url) {
+                        // 保存视频链接
+                        videoUrl = url;
+                        // 关闭网址输入框
+                        removeUrlInput();
+                        // 进入边学边记模式
+                        enterStudyMode();
+                    }
+                }
+                return;
+            }
+            
+            // 处理!和1键：无论是否选中输入框，只要输入框为空，填充首字母并选中
+            if ((e.key === '!' || e.key === '1') && inputValue === '') {
+                e.preventDefault();
+                const firstLetter = currentQuestion.answer.charAt(0);
+                input.value = firstLetter;
+                input.focus();
+                return;
+            }
+            
+            // 处理@和2键：无论是否选中输入框，只要输入框为空，填充"不会"并选中
+            if ((e.key === '@' || e.key === '2') && inputValue === '') {
+                e.preventDefault();
+                input.value = '不会';
+                input.focus();
+                return;
+            }
+            
+            // 处理#和3键：在全屏模式且未选中输入框时切换答题框位置
+            if ((e.key === '#' || e.key === '3') && document.fullscreenElement && !isInputFocused) {
+                e.preventDefault();
+                if (studyMode) {
+                    // 边学边记模式下，只能设置置顶/置底
+                    toggleStudyModePosition();
+                } else {
+                    toggleInputPosition();
+                }
+                return;
+            }
+            
+            // 处理$和4键：在全屏模式且未选中输入框时添加网址输入框
+            if ((e.key === '$' || e.key === '4') && document.fullscreenElement && !isInputFocused && !studyMode) {
+                e.preventDefault();
+                addUrlInput();
+                return;
+            }
+            
+            // 处理Enter键：无论是否选中输入框，都切换到下一题
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (isInputFocused) {
+                    input.blur(); // 取消选中
+                }
+                if (currentIndex < currentQuestions.length - 1) {
+                    nextQuestion();
+                }
+                return;
+            }
+            
+            if (isInputFocused) {
+                // 输入框选中时的其他处理
+            } else {
+                // 输入框未选中时
+                if (e.key === 'ArrowLeft') {
+                    // 按左键切换到上一题
+                    e.preventDefault();
+                    if (currentIndex > 0) {
+                        prevQuestion();
+                    }
+                } else if (e.key === 'ArrowRight') {
+                    // 按右键切换到下一题
+                    e.preventDefault();
+                    if (currentIndex < currentQuestions.length - 1) {
+                        nextQuestion();
+                    }
+                } else if (/^[a-zA-Z]$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
+                    // 输入字母时自动选中输入框并输入（排除Ctrl和Meta键组合）
+                    e.preventDefault();
+                    input.focus();
+                    input.value = e.key;
+                }
+            }
+        });
+        
+        // 添加网址输入框
+        function addUrlInput() {
+            const questionsContainer = document.getElementById('questions-container');
+            
+            // 创建网址输入框容器
+            const urlInputContainer = document.createElement('div');
+            urlInputContainer.id = 'url-input-container';
+            urlInputContainer.style.cssText = `
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background-color: rgba(0,0,0,0.8);
+                padding: 20px;
+                border-radius: 8px;
+                z-index: 1000;
+                width: 80%;
+                max-width: 600px;
+            `;
+            
+            // 创建提示文本
+            const hintText = document.createElement('p');
+            hintText.textContent = '请输入视频链接：';
+            hintText.style.cssText = `
+                color: white;
+                margin-bottom: 10px;
+                font-size: 16px;
+            `;
+            urlInputContainer.appendChild(hintText);
+            
+            // 创建网址输入框
+            const urlInput = document.createElement('input');
+            urlInput.type = 'text';
+            urlInput.placeholder = '例如：https://www.youtube.com/watch?v=视频ID';
+            urlInput.style.cssText = `
+                width: 100%;
+                padding: 10px;
+                font-size: 16px;
+                border: none;
+                border-radius: 4px;
+                margin-bottom: 10px;
+            `;
+            urlInputContainer.appendChild(urlInput);
+            
+            // 创建提示文本
+            const enterHint = document.createElement('p');
+            enterHint.textContent = '按Enter键确认，点击其他位置取消';
+            enterHint.style.cssText = `
+                color: #ccc;
+                font-size: 14px;
+                text-align: center;
+            `;
+            urlInputContainer.appendChild(enterHint);
+            
+            // 添加到容器
+            questionsContainer.appendChild(urlInputContainer);
+            
+            // 保存输入框元素
+            urlInputElement = urlInput;
+            
+            // 自动聚焦
+            urlInput.focus();
+            
+            // 点击其他位置关闭
+            document.addEventListener('click', closeUrlInputOnClickOutside);
+        }
+        
+        // 点击其他位置关闭网址输入框
+        function closeUrlInputOnClickOutside(e) {
+            const urlInputContainer = document.getElementById('url-input-container');
+            if (urlInputContainer && !urlInputContainer.contains(e.target)) {
+                removeUrlInput();
+            }
+        }
+        
+        // 移除网址输入框
+        function removeUrlInput() {
+            const urlInputContainer = document.getElementById('url-input-container');
+            if (urlInputContainer) {
+                urlInputContainer.remove();
+            }
+            urlInputElement = null;
+            // 移除点击事件监听
+            document.removeEventListener('click', closeUrlInputOnClickOutside);
+        }
+        
+        // 进入边学边记模式
+        function enterStudyMode() {
+            studyMode = true;
+            const questionsContainer = document.getElementById('questions-container');
+            const questionElement = questionsContainer.querySelector('.question');
+            
+            // 设置答题框置顶
+            inputPosition = 1;
+            questionsContainer.style.display = 'flex';
+            questionsContainer.style.flexDirection = 'column';
+            questionsContainer.style.justifyContent = 'flex-start';
+            questionsContainer.style.padding = '0';
+            questionElement.style.padding = '0 20px';
+            questionElement.style.maxWidth = '100%';
+            questionElement.style.width = '100%';
+            questionElement.style.order = '1';
+            
+            // 添加视频框
+            addVideoFrame();
+        }
+        
+        // 添加视频框
+        function addVideoFrame() {
+            const questionsContainer = document.getElementById('questions-container');
+            
+            // 移除已有的视频框
+            const existingVideoFrame = document.getElementById('video-frame');
+            if (existingVideoFrame) {
+                existingVideoFrame.remove();
+            }
+            
+            // 创建视频框容器
+            const videoFrame = document.createElement('div');
+            videoFrame.id = 'video-frame';
+            videoFrame.style.cssText = `
+                width: 100%;
+                height: calc(100vh - 200px);
+                background-color: #000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                order: 2;
+            `;
+            
+            // 创建视频元素
+            const video = document.createElement('iframe');
+            video.src = videoUrl;
+            video.style.cssText = `
+                width: 100%;
+                height: 100%;
+                border: none;
+            `;
+            video.setAttribute('allowfullscreen', 'true');
+            video.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+            
+            videoFrame.appendChild(video);
+            
+            // 根据答题框位置添加视频框
+            if (inputPosition === 1) {
+                // 答题框置顶，视频框在下
+                questionsContainer.appendChild(videoFrame);
+            } else if (inputPosition === 2) {
+                // 答题框置底，视频框在上
+                const questionElement = questionsContainer.querySelector('.question');
+                questionsContainer.insertBefore(videoFrame, questionElement);
+            }
+        }
+        
+        // 边学边记模式下切换位置
+        function toggleStudyModePosition() {
+            const questionsContainer = document.getElementById('questions-container');
+            const questionElement = questionsContainer.querySelector('.question');
+            const videoFrame = document.getElementById('video-frame');
+            
+            // 切换位置：1-置顶，2-置底
+            inputPosition = inputPosition === 1 ? 2 : 1;
+            
+            if (inputPosition === 1) {
+                // 答题框置顶
+                questionsContainer.style.justifyContent = 'flex-start';
+                questionsContainer.style.padding = '0';
+                // 使用order属性调整顺序：答题框在上，视频框在下
+                if (questionElement && videoFrame) {
+                    questionElement.style.order = '1';
+                    videoFrame.style.order = '2';
+                }
+            } else if (inputPosition === 2) {
+                // 答题框置底
+                questionsContainer.style.justifyContent = 'flex-end';
+                questionsContainer.style.padding = '0';
+                // 使用order属性调整顺序：视频框在上，答题框在下
+                if (questionElement && videoFrame) {
+                    videoFrame.style.order = '1';
+                    questionElement.style.order = '2';
+                }
+            }
+        }
+        
+        // 切换答题框位置
+        function toggleInputPosition() {
+            const questionsContainer = document.getElementById('questions-container');
+            const questionElement = questionsContainer.querySelector('.question');
+            
+            // 保存当前题目内容，防止切换时丢失
+            const currentQuestionContent = questionElement.innerHTML;
+            
+            // 循环切换位置状态：0-正中，1-置顶，2-置底
+            inputPosition = (inputPosition + 1) % 3;
+            
+            switch (inputPosition) {
+                case 0: // 正中
+                    questionsContainer.style.justifyContent = 'center';
+                    questionsContainer.style.padding = '50px';
+                    questionElement.style.padding = '60px';
+                    questionElement.style.maxWidth = '1200px';
+                    break;
+                case 1: // 置顶
+                    questionsContainer.style.justifyContent = 'flex-start';
+                    questionsContainer.style.padding = '0';
+                    questionElement.style.padding = '20px';
+                    questionElement.style.maxWidth = '100%';
+                    questionElement.style.width = '100%';
+                    break;
+                case 2: // 置底
+                    questionsContainer.style.justifyContent = 'flex-end';
+                    questionsContainer.style.padding = '0';
+                    questionElement.style.padding = '20px';
+                    questionElement.style.maxWidth = '100%';
+                    questionElement.style.width = '100%';
+                    break;
+            }
+            
+            // 恢复题目内容
+            questionElement.innerHTML = currentQuestionContent;
+        }
+        
+        // 生成题目
+        function generateQuestions() {
+            const container = document.getElementById('questions-container');
+            const question = currentQuestions[currentIndex];
+            
+            if (studyMode) {
+                // 边学边记模式：只更新题目内容，保留视频框
+                const existingQuestionDiv = container.querySelector('.question');
+                if (existingQuestionDiv) {
+                    // 智能处理题目文本中的下划线，替换为输入框
+                    let processedText = question.text;
+                    if (processedText.includes('_')) {
+                        // 将下划线替换为输入框
+                        processedText = processedText.replace(/_+/g, `<input type="text" id="answer-${question.id}" placeholder="请输入答案">`);
+                        existingQuestionDiv.innerHTML = `
+                            <p>${question.id}. ${processedText}</p>
+                            <button onclick="toggleFullscreen()" title="全屏切换" style="position: absolute; right: 15px; bottom: 15px; background: none; border: none; font-size: 20px; cursor: pointer; color: #3498db;">↘</button>
+                        `;
+                    } else {
+                        // 如果没有下划线，使用原来的格式
+                        existingQuestionDiv.innerHTML = `
+                            <p>${question.id}. ${question.text}</p>
+                            <input type="text" id="answer-${question.id}" placeholder="请输入答案">
+                            <button onclick="toggleFullscreen()" title="全屏切换" style="position: absolute; right: 15px; bottom: 15px; background: none; border: none; font-size: 20px; cursor: pointer; color: #3498db;">↘</button>
+                        `;
+                    }
+                } else {
+                    // 如果没有题目框，创建一个
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'question';
+                    questionDiv.style.position = 'relative';
+                    
+                    // 智能处理题目文本中的下划线，替换为输入框
+                    let processedText = question.text;
+                    if (processedText.includes('_')) {
+                        // 将下划线替换为输入框
+                        processedText = processedText.replace(/_+/g, `<input type="text" id="answer-${question.id}" placeholder="请输入答案">`);
+                        questionDiv.innerHTML = `
+                            <p>${question.id}. ${processedText}</p>
+                            <button onclick="toggleFullscreen()" title="全屏切换" style="position: absolute; right: 15px; bottom: 15px; background: none; border: none; font-size: 20px; cursor: pointer; color: #3498db;">↘</button>
+                        `;
+                    } else {
+                        // 如果没有下划线，使用原来的格式
+                        questionDiv.innerHTML = `
+                            <p>${question.id}. ${question.text}</p>
+                            <input type="text" id="answer-${question.id}" placeholder="请输入答案">
+                            <button onclick="toggleFullscreen()" title="全屏切换" style="position: absolute; right: 15px; bottom: 15px; background: none; border: none; font-size: 20px; cursor: pointer; color: #3498db;">↘</button>
+                        `;
+                    }
+                    
+                    // 根据当前位置添加题目框
+                    if (inputPosition === 1) {
+                        // 置顶：添加到容器开头
+                        container.insertBefore(questionDiv, container.firstChild);
+                    } else if (inputPosition === 2) {
+                        // 置底：添加到容器末尾
+                        container.appendChild(questionDiv);
+                    }
+                }
+            } else {
+                // 非边学边记模式：保持原有逻辑
+                container.innerHTML = '';
+                
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.style.position = 'relative';
+                
+                // 智能处理题目文本中的下划线，替换为输入框
+                let processedText = question.text;
+                if (processedText.includes('_')) {
+                    // 将下划线替换为输入框
+                    processedText = processedText.replace(/_+/g, `<input type="text" id="answer-${question.id}" placeholder="请输入答案">`);
+                    questionDiv.innerHTML = `
+                        <p>${question.id}. ${processedText}</p>
+                        <button onclick="toggleFullscreen()" title="全屏切换" style="position: absolute; right: 15px; bottom: 15px; background: none; border: none; font-size: 20px; cursor: pointer; color: #3498db;">↘</button>
+                    `;
+                } else {
+                    // 如果没有下划线，使用原来的格式
+                    questionDiv.innerHTML = `
+                        <p>${question.id}. ${question.text}</p>
+                        <input type="text" id="answer-${question.id}" placeholder="请输入答案">
+                        <button onclick="toggleFullscreen()" title="全屏切换" style="position: absolute; right: 15px; bottom: 15px; background: none; border: none; font-size: 20px; cursor: pointer; color: #3498db;">↘</button>
+                    `;
+                }
+                
+                container.appendChild(questionDiv);
+            }
+            
+            // 更新按钮图标以匹配当前全屏状态
+            updateButtonIcons();
+            
+            // 应用当前的输入框位置设置
+            applyInputPosition();
+            
+            // 更新导航信息
+            updateNavigation();
+        }
+        
+        // 应用当前的输入框位置设置
+        function applyInputPosition() {
+            const questionsContainer = document.getElementById('questions-container');
+            const questionElement = questionsContainer.querySelector('.question');
+            
+            if (!questionElement || !document.fullscreenElement) return;
+            
+            switch (inputPosition) {
+                case 0: // 正中
+                    questionsContainer.style.justifyContent = 'center';
+                    questionsContainer.style.padding = '50px';
+                    questionElement.style.padding = '60px';
+                    questionElement.style.maxWidth = '1200px';
+                    break;
+                case 1: // 置顶
+                    questionsContainer.style.justifyContent = 'flex-start';
+                    questionsContainer.style.padding = '0';
+                    questionElement.style.padding = studyMode ? '0 20px' : '20px';
+                    questionElement.style.maxWidth = '100%';
+                    questionElement.style.width = '100%';
+                    break;
+                case 2: // 置底
+                    questionsContainer.style.justifyContent = 'flex-end';
+                    questionsContainer.style.padding = '0';
+                    questionElement.style.padding = studyMode ? '0 20px' : '20px';
+                    questionElement.style.maxWidth = '100%';
+                    questionElement.style.width = '100%';
+                    break;
+            }
+        }
+        
+        // 更新导航信息
+        function updateNavigation() {
+            document.getElementById('current-question').textContent = currentIndex + 1;
+            document.getElementById('total-questions').textContent = currentQuestions.length;
+            
+            // 控制按钮状态
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === currentQuestions.length - 1;
+            
+            // 控制提交按钮显示
+            document.getElementById('submit-btn').style.display = currentIndex === currentQuestions.length - 1 ? 'block' : 'none';
+            
+            // 更新导航网格
+            updateNavigationGrid();
+        }
+        
+        // 生成导航网格
+        function generateNavigationGrid() {
+            const grid = document.getElementById('answer-grid');
+            grid.innerHTML = '';
+            
+            currentQuestions.forEach((question, index) => {
+                const item = document.createElement('div');
+                let itemClass = 'answer-item no-answer';
+                
+                if (question.isCorrect !== undefined) {
+                    // 答题完毕后，显示正确/错误状态
+                    if (question.isSkipped) {
+                        // 跳答模式下跳过的题目显示为白色
+                        itemClass = 'answer-item no-answer';
+                    } else {
+                        itemClass = question.isCorrect ? 'answer-item correct' : 'answer-item incorrect';
+                    }
+                } else if (index === currentIndex) {
+                    // 答题过程中，显示当前题目
+                    itemClass = 'answer-item current';
+                } else if (question.userAnswer && question.userAnswer.trim() !== '') {
+                    // 答题过程中，显示已答题目
+                    itemClass = 'answer-item has-answer';
+                }
+                
+                item.className = itemClass;
+                item.textContent = question.id;
+                item.onclick = () => {
+                    if (currentQuestions[index].isCorrect !== undefined) {
+                        // 答题完毕后，点击显示答案解析
+                        showAnswerDetail(index);
+                    } else {
+                        // 答题过程中，点击跳转到题目
+                        goToQuestion(index);
+                    }
+                };
+                
+                grid.appendChild(item);
+            });
+        }
+        
+        // 更新导航网格
+        function updateNavigationGrid() {
+            const items = document.getElementById('answer-grid').children;
+            
+            currentQuestions.forEach((question, index) => {
+                const item = items[index];
+                if (item) {
+                    let itemClass = 'answer-item no-answer';
+                    
+                    if (question.isCorrect !== undefined) {
+                        // 答题完毕后，显示正确/错误状态
+                        if (question.isSkipped) {
+                            // 跳答模式下跳过的题目显示为白色
+                            itemClass = 'answer-item no-answer';
+                        } else {
+                            itemClass = question.isCorrect ? 'answer-item correct' : 'answer-item incorrect';
+                        }
+                    } else if (index === currentIndex) {
+                        // 答题过程中，显示当前题目
+                        itemClass = 'answer-item current';
+                    } else if (question.userAnswer && question.userAnswer.trim() !== '') {
+                        // 答题过程中，显示已答题目
+                        itemClass = 'answer-item has-answer';
+                    }
+                    
+                    item.className = itemClass;
+                    item.onclick = () => {
+                        if (currentQuestions[index].isCorrect !== undefined) {
+                            // 答题完毕后，点击显示答案解析
+                            showAnswerDetail(index);
+                        } else {
+                            // 答题过程中，点击跳转到题目
+                            goToQuestion(index);
+                        }
+                    };
+                }
+            });
+        }
+        
+        // 跳转到指定题目
+        function goToQuestion(index) {
+            // 保存当前答案
+            saveCurrentAnswer();
+            currentIndex = index;
+            generateQuestions();
+            // 恢复答案
+            restoreAnswer();
+            // 隐藏答案解析框
+            document.getElementById('answer-detail').style.display = 'none';
+        }
+        
+        // 显示答案解析
+        function showAnswerDetail(index) {
+            const question = currentQuestions[index];
+            const detailContent = document.getElementById('detail-content');
+            
+            let statusText = question.isCorrect ? '正确' : '错误';
+            let statusClass = question.isCorrect ? 'correct' : 'incorrect';
+            
+            if (question.isSkipped) {
+                statusText = '跳过';
+                statusClass = 'no-answer';
+            }
+            
+            detailContent.innerHTML = `
+                <p><strong>第 ${question.id} 题：</strong>${question.text}</p>
+                <p><strong>你的答案：</strong><span class="${statusClass}">${question.userAnswer || '(未作答)'}</span></p>
+                <p><strong>正确答案：</strong><span class="correct">${question.answer}</span></p>
+                <p><strong>状态：</strong><span class="${statusClass}">${statusText}</span></p>
+            `;
+            
+            document.getElementById('answer-detail').style.display = 'block';
+        }
+        
+
+        
+        // 上一题
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                // 保存当前答案
+                saveCurrentAnswer();
+                currentIndex--;
+                generateQuestions();
+                // 恢复答案
+                restoreAnswer();
+            }
+        }
+        
+        // 下一题
+        function nextQuestion() {
+            if (currentIndex < currentQuestions.length - 1) {
+                // 保存当前答案
+                saveCurrentAnswer();
+                currentIndex++;
+                generateQuestions();
+                // 恢复答案
+                restoreAnswer();
+            }
+        }
+        
+        // 保存当前答案
+        function saveCurrentAnswer() {
+            const input = document.getElementById(`answer-${currentQuestions[currentIndex].id}`);
+            if (input) {
+                currentQuestions[currentIndex].userAnswer = input.value.trim();
+                // 更新表格状态
+                updateNavigationGrid();
+            }
+        }
+        
+        // 恢复答案
+        function restoreAnswer() {
+            const input = document.getElementById(`answer-${currentQuestions[currentIndex].id}`);
+            if (input && currentQuestions[currentIndex].userAnswer) {
+                input.value = currentQuestions[currentIndex].userAnswer;
+            }
+        }
+        
+        // 检查答案
+        function checkAnswers() {
+            // 保存最后一题的答案
+            saveCurrentAnswer();
+            
+            let correctCount = 0;
+            const errorList = [];
+            
+            currentQuestions.forEach(question => {
+                const userAnswer = (question.userAnswer || '').toLowerCase();
+                const correctAnswer = question.answer.toLowerCase();
+                
+                if (skipMode && !userAnswer) {
+                    // 跳答模式下未填写答案的题目算对，但标记为跳过
+                    correctCount++;
+                    question.isCorrect = true;
+                    question.isSkipped = true;
+                } else if (userAnswer === correctAnswer) {
+                    // 正常模式下答对的题目算对
+                    correctCount++;
+                    question.isCorrect = true;
+                    question.isSkipped = false;
+                } else {
+                    // 答错的题目算错
+                    question.isCorrect = false;
+                    question.isSkipped = false;
+                    errorList.push({
+                        id: question.id,
+                        text: question.text,
+                        userAnswer: userAnswer,
+                        correctAnswer: correctAnswer
+                    });
+                }
+            });
+            
+            // 收起答题框
+            document.getElementById('questions-container').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+            
+            // 显示结果
+            const result = document.getElementById('result');
+            const score = document.getElementById('score');
+            const errorListElement = document.getElementById('error-list');
+            
+            score.innerHTML = `你答对了 ${correctCount} 题，共 ${currentQuestions.length} 题。`;
+            
+            // 更新导航网格为答题结果
+            generateNavigationGrid();
+            
+            // 显示错误题目
+            errorListElement.innerHTML = '';
+            if (errorList.length > 0) {
+                errorListElement.innerHTML = '<h3>错误题目：</h3>';
+                errorList.forEach(error => {
+                    const errorItem = document.createElement('div');
+                    errorItem.className = 'error-item';
+                    errorItem.innerHTML = `
+                        <p><strong>第 ${error.id} 题：</strong>${error.text}</p>
+                        <p>你的答案：<span class="incorrect">${error.userAnswer || '(未作答)'}</span></p>
+                        <p>正确答案：<span class="correct-answer">${error.correctAnswer}</span></p>
+                    `;
+                    errorListElement.appendChild(errorItem);
+                });
+            } else {
+                errorListElement.innerHTML = '<p class="correct">恭喜你，全部答对了！</p>';
+            }
+            
+            result.style.display = 'block';
+            
+            // 显示回到顶部按钮
+            document.getElementById('back-to-top').style.display = 'block';
+        }
+        
+        // 更新导航网格为答题结果
+        function updateNavigationGridForResult() {
+            const grid = document.getElementById('answer-grid');
+            grid.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const item = document.createElement('div');
+                const itemClass = question.isCorrect ? 'answer-item correct' : 'answer-item incorrect';
+                
+                item.className = `${itemClass} answer-tooltip`;
+                item.textContent = question.id;
+                
+                // 添加答案提示
+                const tooltip = document.createElement('span');
+                tooltip.className = 'tooltip-text';
+                tooltip.textContent = `正确答案：${question.answer}`;
+                item.appendChild(tooltip);
+                
+                grid.appendChild(item);
+            });
+        }
+        
+        // 切换全屏
+        function toggleFullscreen() {
+            const questionsContainer = document.getElementById('questions-container');
+            const fullscreenBtn = document.querySelector('.question button[onclick="toggleFullscreen()"]');
+            
+            if (!document.fullscreenElement) {
+                // 进入全屏
+                if (questionsContainer.requestFullscreen) {
+                    questionsContainer.requestFullscreen();
+                } else if (questionsContainer.webkitRequestFullscreen) {
+                    questionsContainer.webkitRequestFullscreen();
+                } else if (questionsContainer.msRequestFullscreen) {
+                    questionsContainer.msRequestFullscreen();
+                }
+                // 进入全屏时隐藏按钮
+                if (fullscreenBtn) {
+                    fullscreenBtn.style.display = 'none';
+                }
+                
+                // 适配手机端，添加键盘事件监听
+                setTimeout(() => {
+                    // 确保在全屏模式下输入框获得焦点时不会被输入法遮挡
+                    const input = document.querySelector('.question input');
+                    if (input) {
+                        input.addEventListener('focus', function() {
+                            // 输入框获得焦点时，适当调整页面位置
+                            setTimeout(() => {
+                                window.scrollBy(0, 100);
+                            }, 300);
+                        });
+                    }
+                }, 500);
+            } else {
+                // 退出全屏
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                // 退出全屏时显示按钮
+                if (fullscreenBtn) {
+                    fullscreenBtn.style.display = 'block';
+                    fullscreenBtn.textContent = '↘';
+                    fullscreenBtn.title = '全屏切换';
+                }
+            }
+        }
+        
+        // 监听全屏状态变化
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+        document.addEventListener('msfullscreenchange', updateFullscreenButton);
+        
+        function updateFullscreenButton() {
+            const fullscreenBtn = document.querySelector('.question button[onclick="toggleFullscreen()"]');
+            if (fullscreenBtn) {
+                if (document.fullscreenElement) {
+                    // 全屏状态下隐藏按钮
+                    fullscreenBtn.style.display = 'none';
+                } else {
+                    // 非全屏状态下显示按钮
+                    fullscreenBtn.style.display = 'block';
+                    fullscreenBtn.textContent = '↘';
+                    fullscreenBtn.title = '全屏切换';
+                }
+            }
+        }
+        
+        // 页面加载和题目切换时更新按钮图标
+        function updateButtonIcons() {
+            const fullscreenBtn = document.querySelector('.question button[onclick="toggleFullscreen()"]');
+            if (fullscreenBtn) {
+                if (document.fullscreenElement) {
+                    // 全屏状态下隐藏按钮
+                    fullscreenBtn.style.display = 'none';
+                } else {
+                    // 非全屏状态下显示按钮
+                    fullscreenBtn.style.display = 'block';
+                    fullscreenBtn.textContent = '↘';
+                    fullscreenBtn.title = '全屏切换';
+                }
+            }
+        }
+        
+
+        
+        // 显示快捷键说明
+        function showShortcuts() {
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            
+            // 创建模态框
+            const modal = document.createElement('div');
+            modal.className = 'shortcuts-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: ${isDarkMode ? 'rgba(0,0,0,0.8)' : 'rgba(0,0,0,0.5)'};
+                z-index: 2000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            `;
+            
+            // 创建内容容器
+            const content = document.createElement('div');
+            content.className = 'shortcuts-content';
+            content.style.cssText = `
+                background-color: ${isDarkMode ? '#252525' : 'white'};
+                padding: 40px;
+                border-radius: 8px;
+                max-width: 600px;
+                max-height: 80vh;
+                overflow-y: auto;
+                box-shadow: 0 0 20px rgba(0,0,0,${isDarkMode ? '0.5' : '0.3'});
+            `;
+            
+            // 添加标题
+            const title = document.createElement('h3');
+            title.textContent = '快捷键说明';
+            title.style.marginBottom = '20px';
+            title.style.color = isDarkMode ? '#ffffff' : '#2c3e50';
+            content.appendChild(title);
+            
+            // 添加快捷键列表
+            const shortcutsList = document.createElement('ul');
+            shortcutsList.style.listStyle = 'none';
+            shortcutsList.style.padding = '0';
+            shortcutsList.style.margin = '0';
+            shortcutsList.style.marginBottom = '30px';
+            
+            const shortcuts = [
+                { key: 'Enter', desc: '输入框选中时，切换到下一题' },
+                { key: '←/→', desc: '未选中输入框时，切换题目' },
+                { key: '! / 1', desc: '输入框为空时，填充首字母并选中' },
+                { key: '@ / 2', desc: '输入框为空时，填充"不会"并选中' },
+                { key: '# / 3', desc: '全屏模式下，切换答题框位置（置底-置顶-正中）' },
+                { key: '$ / 4', desc: '全屏时按照输入的视频链接，调整为边学边记模式' },
+                { key: '任意字母', desc: '选中输入框并立即输入(中文输入法下会失效)' },
+                { key: 'Esc', desc: '退出全屏模式' }
+            ];
+            
+            shortcuts.forEach(item => {
+                const li = document.createElement('li');
+                li.style.cssText = `
+                    padding: 10px;
+                    margin-bottom: 10px;
+                    background-color: ${isDarkMode ? '#1e1e1e' : '#f9f9f9'};
+                    border-radius: 4px;
+                    display: flex;
+                    justify-content: space-between;
+                `;
+                
+                const keySpan = document.createElement('span');
+                keySpan.textContent = item.key;
+                keySpan.style.fontWeight = 'bold';
+                keySpan.style.minWidth = '100px';
+                keySpan.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                
+                const descSpan = document.createElement('span');
+                descSpan.textContent = item.desc;
+                descSpan.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                
+                li.appendChild(keySpan);
+                li.appendChild(descSpan);
+                shortcutsList.appendChild(li);
+            });
+            
+            content.appendChild(shortcutsList);
+            
+            // 添加查看更多常见问题链接
+            const moreLinkLi = document.createElement('li');
+            moreLinkLi.style.cssText = `
+                padding: 10px;
+                margin-bottom: 10px;
+                background-color: ${isDarkMode ? '#1e1e1e' : '#f9f9f9'};
+                border-radius: 4px;
+                display: flex;
+                justify-content: space-between;
+            `;
+            
+            const moreLinkA = document.createElement('a');
+            moreLinkA.href = '#';
+            moreLinkA.textContent = '查看更多常见问题';
+            moreLinkA.style.cssText = `
+                color: ${isDarkMode ? '#64b5f6' : '#3498db'};
+                text-decoration: underline;
+                text-align: left;
+                display: block;
+                width: 100%;
+            `;
+            
+            moreLinkA.addEventListener('click', function(e) {
+                e.preventDefault();
+                // 关闭当前弹窗
+                document.body.removeChild(modal);
+                
+                // 创建新的详情页面弹窗
+                const faqModal = document.createElement('div');
+                faqModal.className = 'shortcuts-modal';
+                faqModal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background-color: ${isDarkMode ? 'rgba(0,0,0,0.8)' : 'rgba(0,0,0,0.5)'};
+                    z-index: 2000;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                `;
+                
+                // 创建内容容器
+                const faqContent = document.createElement('div');
+                faqContent.className = 'shortcuts-content';
+                faqContent.style.cssText = `
+                    background-color: ${isDarkMode ? '#252525' : 'white'};
+                    padding: 40px;
+                    border-radius: 8px;
+                    max-width: 800px;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                    box-shadow: 0 0 20px rgba(0,0,0,${isDarkMode ? '0.5' : '0.3'});
+                    position: relative;
+                `;
+                
+                // 添加返回按钮
+                const backBtn = document.createElement('button');
+                backBtn.textContent = '<';
+                backBtn.style.cssText = `
+                    position: absolute;
+                    top: 20px;
+                    left: 20px;
+                    background-color: ${isDarkMode ? '#333' : '#f0f0f0'};
+                    color: ${isDarkMode ? 'white' : '#333'};
+                    border: none;
+                    border-radius: 4px;
+                    padding: 8px 12px;
+                    font-size: 18px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                `;
+                backBtn.addEventListener('click', function() {
+                    document.body.removeChild(faqModal);
+                    // 重新打开快捷键说明
+                    showShortcuts();
+                });
+                faqContent.appendChild(backBtn);
+                
+                // 添加常见问题标题
+                const faqTitle = document.createElement('h2');
+                faqTitle.textContent = '常见问题';
+                faqTitle.style.marginBottom = '30px';
+                faqTitle.style.color = isDarkMode ? '#ffffff' : '#2c3e50';
+                faqTitle.style.textAlign = 'center';
+                faqContent.appendChild(faqTitle);
+                
+                // 添加常见问题内容
+                const faqContentDiv = document.createElement('div');
+                faqContentDiv.style.textAlign = 'left';
+                
+                // 问题1
+                const q1 = document.createElement('p');
+                q1.textContent = '这个软件的单词是哪个年龄段、年级的？';
+                q1.style.marginBottom = '5px';
+                q1.style.fontWeight = 'bold';
+                q1.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q1);
+                
+                const a1 = document.createElement('p');
+                a1.textContent = '高中学生，高一至高三均可使用';
+                a1.style.marginBottom = '15px';
+                a1.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a1.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a1);
+                
+                // 问题2
+                const q2 = document.createElement('p');
+                q2.textContent = '这个软件的单词是按什么排序的？';
+                q2.style.marginBottom = '5px';
+                q2.style.fontWeight = 'bold';
+                q2.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q2);
+                
+                const a2 = document.createElement('p');
+                a2.textContent = '按照《高考英语你还在背单词吗》书中的顺序编排。（欲了解书籍详情，请点击左上角"<"返回并下滑）';
+                a2.style.marginBottom = '15px';
+                a2.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a2.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a2);
+                
+                // 问题3
+                const q3 = document.createElement('p');
+                q3.textContent = '有没有对应单词表？';
+                q3.style.marginBottom = '5px';
+                q3.style.fontWeight = 'bold';
+                q3.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q3);
+                
+                const a3 = document.createElement('p');
+                a3.textContent = '本软件为图书扩展服务，不单独提供单词表（欲了解书籍详情，请点击左上角"<"返回并下滑）';
+                a3.style.marginBottom = '15px';
+                a3.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a3.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a3);
+                
+                // 问题4
+                const q4 = document.createElement('p');
+                q4.textContent = '什么是跳答模式？';
+                q4.style.marginBottom = '5px';
+                q4.style.fontWeight = 'bold';
+                q4.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q4);
+                
+                const a4 = document.createElement('p');
+                a4.textContent = '跳答模式下，未填写答案的题目将不被视为错误答案，适合快速浏览和复习已掌握的知识点。您可以结合使用2/@快捷键快速标记不会的题目。';
+                a4.style.marginBottom = '15px';
+                a4.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a4.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a4);
+                
+                // 问题5
+                const q5 = document.createElement('p');
+                q5.textContent = '我不懂各种按钮的意思怎么办？';
+                q5.style.marginBottom = '5px';
+                q5.style.fontWeight = 'bold';
+                q5.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q5);
+                
+                const a5 = document.createElement('p');
+                a5.textContent = '您可以将鼠标悬停在按钮上，将自动显示按钮功能';
+                a5.style.marginBottom = '15px';
+                a5.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a5.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a5);
+                
+                // 问题6
+                const q6 = document.createElement('p');
+                q6.textContent = '按按钮太麻烦怎么办？';
+                q6.style.marginBottom = '5px';
+                q6.style.fontWeight = 'bold';
+                q6.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q6);
+                
+                const a6 = document.createElement('p');
+                a6.textContent = '参考学习"快捷键说明"能减少点击，提高刷题效率';
+                a6.style.marginBottom = '15px';
+                a6.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a6.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a6);
+                
+                // 问题7
+                const q7 = document.createElement('p');
+                q7.textContent = '图书改版，内容严重不同步怎么办？';
+                q7.style.marginBottom = '5px';
+                q7.style.fontWeight = 'bold';
+                q7.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q7);
+                
+                const a7 = document.createElement('p');
+                a7.textContent = '您可以按照“开发者联系方式”联系开发者，我们将更新系统';
+                a7.style.marginBottom = '15px';
+                a7.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a7.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a7);
+                
+                // 问题8
+                const q8 = document.createElement('p');
+                q8.textContent = '有bug影响使用怎么办？';
+                q8.style.marginBottom = '5px';
+                q8.style.fontWeight = 'bold';
+                q8.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q8);
+                
+                const a8 = document.createElement('p');
+                a8.textContent = '您可以按照“开发者联系方式”联系开发者，我们将竭诚为您解决问题';
+                a8.style.marginBottom = '15px';
+                a8.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a8.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a8);
+                
+                // 问题9
+                const q9 = document.createElement('p');
+                q9.textContent = '程序侵犯了我的版权怎么办？';
+                q9.style.marginBottom = '5px';
+                q9.style.fontWeight = 'bold';
+                q9.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q9);
+                
+                const a9 = document.createElement('p');
+                a9.textContent = '您可以按照“开发者联系方式”联系开发者，我们将立即删除侵权内容';
+                a9.style.marginBottom = '15px';
+                a9.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a9.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a9);
+                
+                // 问题10
+                const q10 = document.createElement('p');
+                q10.textContent = '什么是边学边记模式？';
+                q10.style.marginBottom = '5px';
+                q10.style.fontWeight = 'bold';
+                q10.style.color = isDarkMode ? '#e0e0e0' : '#333';
+                faqContentDiv.appendChild(q10);
+                
+                const a10 = document.createElement('p');
+                a10.textContent = '全屏模式下，在弹出的窗口下输入视频链接，系统会调整页面中答题框的样式（置顶/置底），让出尽可能大的视频框位置，并在视频框播放链接中的视频';
+                a10.style.marginBottom = '15px';
+                a10.style.color = isDarkMode ? '#e0e0e0' : '#666';
+                a10.style.lineHeight = '1.4';
+                faqContentDiv.appendChild(a10);
+                
+                faqContent.appendChild(faqContentDiv);
+                
+                faqModal.appendChild(faqContent);
+                
+                // 添加点击框外空白处关闭弹窗的功能
+                faqModal.addEventListener('click', function(e) {
+                    if (e.target === faqModal) {
+                        document.body.removeChild(faqModal);
+                    }
+                });
+                
+                // 显示FAQ弹窗
+                document.body.appendChild(faqModal);
+            });
+            
+            moreLinkLi.appendChild(moreLinkA);
+            shortcutsList.appendChild(moreLinkLi);
+            
+            // 添加分隔线
+            const divider = document.createElement('hr');
+            divider.style.marginBottom = '30px';
+            divider.style.borderColor = isDarkMode ? '#333' : '#ddd';
+            content.appendChild(divider);
+            
+            // 添加软件信息
+            const appInfo = document.createElement('div');
+            appInfo.style.textAlign = 'center';
+            appInfo.style.marginBottom = '30px';
+            
+            const appName = document.createElement('h2');
+            appName.textContent = '单词填空练习软件';
+            appName.style.marginBottom = '10px';
+            appName.style.color = isDarkMode ? '#ffffff' : '#2c3e50';
+            appInfo.appendChild(appName);
+            
+            const author = document.createElement('p');
+            author.textContent = '张程博 制作';
+            author.style.marginBottom = '20px';
+            author.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            appInfo.appendChild(author);
+            
+            const bookInfo = document.createElement('div');
+            bookInfo.style.marginBottom = '20px';
+            
+            const bookTitle = document.createElement('p');
+            bookTitle.textContent = '对应图书信息：';
+            bookTitle.style.marginBottom = '5px';
+            bookTitle.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            bookInfo.appendChild(bookTitle);
+            
+            const bookName = document.createElement('p');
+            bookName.textContent = '《高考英语你还在背单词吗》';
+            bookName.style.marginBottom = '5px';
+            bookName.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            bookInfo.appendChild(bookName);
+            
+            const bookEditor = document.createElement('p');
+            bookEditor.textContent = '[主编]刘晓艳';
+            bookEditor.style.marginBottom = '5px';
+            bookEditor.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            bookInfo.appendChild(bookEditor);
+            
+            const bookPublisher = document.createElement('p');
+            bookPublisher.textContent = '东北师范大学出版社';
+            bookPublisher.style.marginBottom = '5px';
+            bookPublisher.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            bookInfo.appendChild(bookPublisher);
+            
+            const bookIsbn = document.createElement('p');
+            bookIsbn.textContent = '标准书号：ISBN 978-7-5771-1096-7';
+            bookIsbn.style.marginBottom = '5px';
+            bookIsbn.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            bookInfo.appendChild(bookIsbn);
+            
+            const bookEdition = document.createElement('p');
+            bookEdition.textContent = '版次 2023年12月第一版';
+            bookEdition.style.marginBottom = '5px';
+            bookEdition.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            bookInfo.appendChild(bookEdition);
+            
+            const bookPrint = document.createElement('p');
+            bookPrint.textContent = '印次 2025年1月第3次印刷';
+            bookPrint.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            bookInfo.appendChild(bookPrint);
+            
+            appInfo.appendChild(bookInfo);
+            
+            // 添加开发者联系方式
+            const contactInfo = document.createElement('div');
+            contactInfo.style.marginBottom = '20px';
+            
+            const contactTitle = document.createElement('p');
+            contactTitle.textContent = '开发者联系方式：';
+            contactTitle.style.marginBottom = '5px';
+            contactTitle.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            contactInfo.appendChild(contactTitle);
+            
+            const phone = document.createElement('p');
+            phone.textContent = '(+86)15942775015';
+            phone.style.marginBottom = '5px';
+            phone.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            contactInfo.appendChild(phone);
+            
+            const email = document.createElement('p');
+            email.textContent = '97253639@qq.com';
+            email.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            contactInfo.appendChild(email);
+            
+            appInfo.appendChild(contactInfo);
+            
+
+            
+            // 添加版权和免责声明
+            const copyright = document.createElement('p');
+            copyright.textContent = '相关材料来源于网络，侵删';
+            copyright.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            appInfo.appendChild(copyright);
+            
+            const disclaimer = document.createElement('p');
+            disclaimer.textContent = '仅供学习、交流使用，不得售卖';
+            disclaimer.style.marginBottom = '5px';
+            disclaimer.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            appInfo.appendChild(disclaimer);
+            
+            // 添加空行
+            const emptyLine = document.createElement('p');
+            emptyLine.textContent = '';
+            emptyLine.style.marginBottom = '10px';
+            appInfo.appendChild(emptyLine);
+            
+            // 添加问候语（居中）
+            const greeting = document.createElement('p');
+            const hour = new Date().getHours();
+            let greetingText = '';
+            if (hour < 9) {
+                greetingText = '早安！';
+            } else if (hour < 18) {
+                greetingText = '日安！';
+            } else {
+                greetingText = '晚安！';
+            }
+            greeting.textContent = greetingText + ' :)';
+            greeting.style.marginBottom = '10px';
+            greeting.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            greeting.style.textAlign = 'center';
+            appInfo.appendChild(greeting);
+            
+            // 添加中间问候语
+            const middleGreeting = document.createElement('p');
+            middleGreeting.textContent = '互联网让我们走在一起，英语让我们变得更好';
+            middleGreeting.style.marginBottom = '10px';
+            middleGreeting.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            appInfo.appendChild(middleGreeting);
+            
+            // 添加诚挚问候
+            const sincereGreeting = document.createElement('p');
+            sincereGreeting.textContent = '诚挚问候 来自中国 辽宁省 盘锦市 兴隆台区的家中';
+            sincereGreeting.style.marginBottom = '20px';
+            sincereGreeting.style.color = isDarkMode ? '#e0e0e0' : '#666';
+            appInfo.appendChild(sincereGreeting);
+            
+            content.appendChild(appInfo);
+            
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+            
+            // 添加点击框外空白处关闭弹窗的功能
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+        }
+        
+        // 回到顶部
+        function backToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 监听滚动事件
+        window.addEventListener('scroll', function() {
+            const backToTopBtn = document.getElementById('back-to-top');
+            if (window.pageYOffset > 300) {
+                backToTopBtn.style.display = 'block';
+            } else {
+                backToTopBtn.style.display = 'none';
+            }
+        });
+        
+        // 切换暗夜模式
+        function toggleDarkMode() {
+            const body = document.body;
+            const darkModeBtn = document.getElementById('dark-mode-btn');
+            
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('dark-mode')) {
+                darkModeBtn.textContent = '❍';
+                darkModeBtn.style.backgroundColor = '#333';
+                darkModeBtn.style.color = 'white';
+            } else {
+                darkModeBtn.textContent = '◗';
+                darkModeBtn.style.backgroundColor = '';
+                darkModeBtn.style.color = '';
+            }
+        }
+        
+        // 随机问候语数组
+        const morningGreetings = [
+            "为人坦荡荡，不慕他人所得，\n不炫自己所拥，\n你努力的样子，就是最好的答案。",
+            "一万个明天，不如一个现在，\n珍惜眼前温暖，梦想自会发芽。",
+            "日出有盼，日落有念，\n不为他人，只为自己，\n心若淡然，时光清浅。",
+            "生活是自己的剧本，\n不必活成别人的配角。",
+            "心有阳光，雨天也是风景；\n心若潮湿，晴天亦是阴霾。",
+            "上坡路难走，下坡是奖励，\n熬过去，便是坦途。",
+            "双臂不是摆设，\n记得拥抱爱的人，也拥抱自己。",
+            "每个人都有一片森林，\n迷失或相逢，都是命运的礼物。"
+        ];
+        
+        const nightGreetings = [
+            "晚安，愿你今晚有个甜蜜的梦，好好休息，明天更精彩。",
+            "放下一天的疲惫，早点休息，晚安，愿你有个美好的夜晚。",
+            "晚安，愿你的夜晚如同月光般宁静，愿你的明天如同朝阳般灿烂。",
+            "好好休息，明天又是新的一天，晚安，愿你有个好梦。",
+            "放下手机，闭上眼睛，享受这宁静的夜晚，晚安，好梦。"
+        ];
+        
+        // 显示问候语弹窗
+        function showGreetingPopup() {
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            const totalMinutes = hour * 60 + minute;
+            
+            // 检查是否在特殊时间段（23:30至次日4:30）
+            if ((hour >= 23 && minute >= 30) || (hour >= 0 && hour < 4)) {
+                // 显示全黑页面
+                showFullBlackPage();
+                return;
+            }
+            
+            // 检查是否在早安时间段（4:30至8:00）
+            if ((hour === 4 && minute >= 30) || (hour >= 5 && hour < 8)) {
+                // 随机选择一句早安问候语
+                const randomGreeting = morningGreetings[Math.floor(Math.random() * morningGreetings.length)];
+                // 随机选择问候语结尾
+                const endings = ["——早上好！", "——早安！"];
+                const randomEnding = endings[Math.floor(Math.random() * endings.length)];
+                const fullGreeting = randomGreeting + "\n" + randomEnding;
+                showPopup("早安问候", fullGreeting);
+                return;
+            }
+            
+            // 检查是否在晚安时间段（21:30至23:30）
+            if (hour >= 21 && minute >= 30 && hour < 23) {
+                // 随机选择一句晚安问候语
+                const randomGreeting = nightGreetings[Math.floor(Math.random() * nightGreetings.length)];
+                showPopup("晚安问候", randomGreeting);
+                return;
+            }
+        }
+        
+        // 显示弹窗
+        function showPopup(title, message) {
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            
+            // 创建模态框
+            const modal = document.createElement('div');
+            modal.className = 'greeting-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0,0,0,0.7);
+                z-index: 3000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            `;
+            
+            // 创建内容容器
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background-color: ${isDarkMode ? '#252525' : 'white'};
+                padding: 40px;
+                border-radius: 8px;
+                max-width: 600px;
+                max-height: 80vh;
+                overflow-y: auto;
+                box-shadow: 0 0 20px rgba(0,0,0,0.3);
+                text-align: center;
+            `;
+            
+            // 添加标题
+            const titleElement = document.createElement('h3');
+            titleElement.textContent = title;
+            titleElement.style.marginBottom = '20px';
+            titleElement.style.color = isDarkMode ? '#ffffff' : '#2c3e50';
+            content.appendChild(titleElement);
+            
+            // 添加消息
+            const messageElement = document.createElement('p');
+            messageElement.textContent = message;
+            messageElement.style.marginBottom = '30px';
+            messageElement.style.color = isDarkMode ? '#e0e0e0' : '#333';
+            messageElement.style.lineHeight = '1.6';
+            content.appendChild(messageElement);
+            
+            // 添加关闭按钮
+            const closeBtn = document.createElement('button');
+            closeBtn.textContent = '关闭';
+            closeBtn.style.cssText = `
+                padding: 10px 20px;
+                background-color: ${isDarkMode ? '#333' : '#3498db'};
+                color: ${isDarkMode ? 'white' : 'white'};
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 16px;
+                transition: background-color 0.3s ease;
+            `;
+            closeBtn.onmouseover = function() {
+                this.style.backgroundColor = isDarkMode ? '#444' : '#2980b9';
+            };
+            closeBtn.onmouseout = function() {
+                this.style.backgroundColor = isDarkMode ? '#333' : '#3498db';
+            };
+            closeBtn.onclick = function() {
+                document.body.removeChild(modal);
+            };
+            content.appendChild(closeBtn);
+            
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+            
+            // 添加点击框外空白处关闭弹窗的功能
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+        }
+        
+        // 显示全黑页面
+        function showFullBlackPage() {
+            // 创建全黑页面
+            const blackPage = document.createElement('div');
+            blackPage.className = 'full-black-page';
+            blackPage.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: black;
+                z-index: 9999;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+            `;
+            
+            // 添加当前时间和夜深了语句
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeString = `${hours}:${minutes}，夜深了`;
+            const timeElement = document.createElement('p');
+            timeElement.textContent = timeString;
+            timeElement.style.cssText = `
+                color: #2F4F4F;
+                font-size: 18px;
+                margin-bottom: 20px;
+                line-height: 1.6;
+                max-width: 600px;
+                padding: 0 20px;
+            `;
+            blackPage.appendChild(timeElement);
+            
+            // 添加晚安问候语
+            const nightGreeting = nightGreetings[Math.floor(Math.random() * nightGreetings.length)];
+            const greetingElement = document.createElement('p');
+            greetingElement.textContent = nightGreeting;
+            greetingElement.style.cssText = `
+                color: #2F4F4F;
+                font-size: 20px;
+                margin-bottom: 30px;
+                line-height: 1.6;
+                max-width: 700px;
+                padding: 0 20px;
+            `;
+            blackPage.appendChild(greetingElement);
+            
+            // 添加特殊提示语
+            const specialMessage = document.createElement('p');
+            specialMessage.textContent = '每天23:00起网站准时停止服务，将于明早4:30恢复运营。早点休息，晚安！';
+            specialMessage.style.cssText = `
+                color: #2F4F4F;
+                font-size: 18px;
+                line-height: 1.6;
+                max-width: 500px;
+                padding: 0 20px;
+            `;
+            blackPage.appendChild(specialMessage);
+            
+            document.body.appendChild(blackPage);
+        }
+        
+        // 页面加载时初始化
+        window.onload = function() {
+            init();
+            showGreetingPopup();
+        };
+    </script>
+</body>
+</html>
